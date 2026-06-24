@@ -1,0 +1,509 @@
+/* =========================================================================
+   THERMA·WATCH — Design tokens
+   Concept: a physical instrument chassis (dark gunmetal) housing two
+   analogue-style gauge faces (warm cream dial) for body & ambient readings.
+   ========================================================================= */
+:root{
+  --chassis:      #181b1d;
+  --panel:         #20252a;
+  --panel-raised:  #262c32;
+  --hairline:      #34393f;
+
+  --dial-face:     #f1e8d4;
+  --dial-ink:      #23201a;
+  --dial-ink-soft: #6b6354;
+
+  --safe-teal:     #3f8f7a;
+  --safe-teal-dim: #2c6759;
+  --warn-amber:    #d9a441;
+  --siren-orange:  #e2793f;
+  --hot-red:       #c1432f;
+  --hot-red-bright:#ef5a3f;
+
+  --text-bright:   #ece7dd;
+  --text-soft:     #b8b2a4;
+  --text-dim:      #7c7a73;
+
+  --font-ui:   'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+*{ box-sizing: border-box; }
+
+html, body{
+  margin: 0;
+  background: var(--chassis);
+  color: var(--text-bright);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+
+body{
+  display: flex;
+  justify-content: center;
+  padding: 24px 16px 64px;
+}
+
+/* =========================================================================
+   Chassis shell
+   ========================================================================= */
+.chassis{
+  width: 100%;
+  max-width: 980px;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.03), rgba(0,0,0,0.12)),
+    var(--panel);
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.04);
+}
+
+/* =========================================================================
+   Header
+   ========================================================================= */
+.panel-header{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 6px 8px 18px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 18px;
+}
+
+.brand{ display: flex; align-items: center; gap: 10px; }
+
+.brand-mark{
+  font-size: 28px;
+  color: var(--warn-amber);
+  line-height: 1;
+}
+
+.brand-text{ display: flex; flex-direction: column; }
+
+.brand-name{
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-size: 16px;
+  color: var(--text-bright);
+}
+
+.brand-sub{
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.mode-switch{
+  display: inline-flex;
+  background: var(--chassis);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.mode-btn{
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.mode-btn:hover{ color: var(--text-bright); }
+
+.mode-btn.is-active{
+  background: var(--warn-amber);
+  color: #221a0c;
+}
+
+.mode-btn:focus-visible,
+button:focus-visible,
+input:focus-visible{
+  outline: 2px solid var(--warn-amber);
+  outline-offset: 2px;
+}
+
+/* =========================================================================
+   Alert banner
+   ========================================================================= */
+.alert-banner{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(180deg, var(--hot-red-bright), var(--hot-red));
+  color: #fff3ef;
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px -10px rgba(193,67,47,0.6);
+  animation: pulse-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse-glow{
+  0%, 100% { box-shadow: 0 8px 24px -10px rgba(193,67,47,0.6); }
+  50%      { box-shadow: 0 8px 30px -6px rgba(239,90,63,0.85); }
+}
+
+.alert-icon{ font-size: 18px; }
+
+.alert-text{ flex: 1; font-size: 14px; font-weight: 600; }
+
+.alert-dismiss{
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(0,0,0,0.18);
+  border: 1px solid rgba(255,255,255,0.3);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.alert-dismiss:hover{ background: rgba(0,0,0,0.3); }
+
+/* =========================================================================
+   Gauges
+   ========================================================================= */
+.gauge-deck{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.gauge-card{
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.gauge-label{
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.dial-wrap{
+  position: relative;
+  width: 100%;
+  max-width: 240px;
+  aspect-ratio: 1 / 1;
+}
+
+.gauge-dial{
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gauge-readout{
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  top: 58%;
+  pointer-events: none;
+}
+
+.readout-num{
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  color: var(--dial-ink);
+}
+
+.readout-unit{
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--dial-ink-soft);
+  margin-left: 2px;
+}
+
+.gauge-status{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(63,143,122,0.15);
+  color: var(--safe-teal);
+}
+
+.gauge-status .status-dot{
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--safe-teal);
+}
+
+.gauge-status[data-state="alert"]{
+  background: rgba(193,67,47,0.18);
+  color: var(--hot-red-bright);
+}
+.gauge-status[data-state="alert"] .status-dot{
+  background: var(--hot-red-bright);
+  box-shadow: 0 0 0 0 rgba(239,90,63,0.7);
+  animation: dot-ping 1.4s ease-out infinite;
+}
+
+@keyframes dot-ping{
+  0%   { box-shadow: 0 0 0 0 rgba(239,90,63,0.55); }
+  70%  { box-shadow: 0 0 0 7px rgba(239,90,63,0); }
+  100% { box-shadow: 0 0 0 0 rgba(239,90,63,0); }
+}
+
+/* =========================================================================
+   Manual controls
+   ========================================================================= */
+.manual-controls{
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.manual-row{
+  display: grid;
+  grid-template-columns: 140px 1fr 80px 28px;
+  align-items: center;
+  gap: 12px;
+}
+
+.manual-row label{
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.manual-row input[type="range"]{
+  width: 100%;
+  accent-color: var(--warn-amber);
+}
+
+.manual-row input[type="number"]{
+  font-family: var(--font-mono);
+  background: var(--chassis);
+  border: 1px solid var(--hairline);
+  color: var(--text-bright);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  width: 100%;
+}
+
+.unit-tag{
+  font-family: var(--font-mono);
+  color: var(--text-dim);
+  font-size: 13px;
+}
+
+/* =========================================================================
+   Strip chart
+   ========================================================================= */
+.strip-chart-wrap{
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.strip-chart-head{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.strip-chart-head h3{
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.legend{ display: flex; gap: 14px; flex-wrap: wrap; }
+
+.legend-item{
+  font-size: 12px;
+  color: var(--text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot{ width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot-body{ background: var(--warn-amber); }
+.dot-ambient{ background: var(--safe-teal); }
+.dot-threshold-ambient{ background: var(--siren-orange); }
+.dot-threshold-body{ background: var(--hot-red-bright); }
+
+#stripChart{
+  width: 100%;
+  height: 180px;
+  display: block;
+  border-radius: var(--radius-sm);
+}
+
+/* =========================================================================
+   Control deck
+   ========================================================================= */
+.control-deck{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.deck-group{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.deck-group label{
+  font-size: 13px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.deck-group input[type="range"]{ accent-color: var(--warn-amber); }
+
+.deck-value{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--text-bright);
+  min-width: 1.2em;
+  text-align: center;
+}
+
+.deck-buttons{ display: flex; gap: 10px; flex-wrap: wrap; }
+
+.deck-buttons button{
+  font-family: var(--font-ui);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 999px;
+  padding: 9px 16px;
+  border: 1px solid var(--hairline);
+  background: var(--chassis);
+  color: var(--text-bright);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.05s ease;
+}
+
+.deck-buttons button:hover{ border-color: var(--warn-amber); }
+.deck-buttons button:active{ transform: scale(0.97); }
+
+#heatTestBtn{ border-color: var(--hot-red); color: var(--hot-red-bright); }
+#heatTestBtn:hover{ border-color: var(--hot-red-bright); }
+
+/* =========================================================================
+   Event log
+   ========================================================================= */
+.event-log{
+  background: var(--panel-raised);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+
+.event-log h3{
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+  margin: 0 0 10px;
+}
+
+.event-log ul{
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-log li{
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-soft);
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--chassis);
+  border-left: 3px solid var(--hairline);
+}
+
+.event-log li[data-kind="alert"]{ border-left-color: var(--hot-red-bright); color: var(--hot-red-bright); }
+.event-log li[data-kind="clear"]{ border-left-color: var(--safe-teal); color: var(--safe-teal); }
+.event-log li[data-kind="info"]{ border-left-color: var(--warn-amber); color: var(--text-bright); }
+
+.event-log .empty-state{
+  color: var(--text-dim);
+  font-style: italic;
+  border-left-color: var(--hairline);
+}
+
+/* =========================================================================
+   Footer
+   ========================================================================= */
+.panel-footer{
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--text-dim);
+  padding-top: 6px;
+}
+
+/* =========================================================================
+   Responsive
+   ========================================================================= */
+@media (max-width: 640px){
+  .gauge-deck{ grid-template-columns: 1fr; }
+  .manual-row{ grid-template-columns: 1fr; row-gap: 6px; }
+  .panel-header{ flex-direction: column; align-items: flex-start; }
+  .control-deck{ flex-direction: column; align-items: stretch; }
+}

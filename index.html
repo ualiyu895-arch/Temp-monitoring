@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Therma·Watch — Dual Temperature Monitor</title>
+<meta name="description" content="A dual-channel body and ambient temperature monitor with a fixed 35°C alert threshold." />
+
+<!-- Typography: a mono face for instrument readouts, a humanist sans for UI labels -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="chassis">
+
+  <!-- ===== Header ===== -->
+  <header class="panel-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">⌬</span>
+      <div class="brand-text">
+        <span class="brand-name">THERMA·WATCH</span>
+        <span class="brand-sub">Dual-channel thermal monitor</span>
+      </div>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Data source">
+      <button type="button" id="modeSimBtn" class="mode-btn is-active" aria-pressed="true">Simulation</button>
+      <button type="button" id="modeManualBtn" class="mode-btn" aria-pressed="false">Manual entry</button>
+    </div>
+  </header>
+
+  <!-- ===== Alert banner ===== -->
+  <div id="alertBanner" class="alert-banner" role="alert" aria-live="assertive" hidden>
+    <span class="alert-icon" aria-hidden="true">&#9888;</span>
+    <span id="alertText" class="alert-text"></span>
+    <button type="button" id="alertDismiss" class="alert-dismiss" aria-label="Acknowledge alert">Acknowledge</button>
+  </div>
+
+  <!-- ===== Gauges ===== -->
+  <main class="gauge-deck">
+
+    <section class="gauge-card" data-channel="body" aria-labelledby="bodyLabel">
+      <h2 class="gauge-label" id="bodyLabel">Body temperature</h2>
+      <div class="dial-wrap">
+        <canvas class="gauge-dial" id="bodyGauge" width="280" height="280"></canvas>
+        <div class="gauge-readout">
+          <span id="bodyValue" class="readout-num">36.6</span><span class="readout-unit">°C</span>
+        </div>
+      </div>
+      <div class="gauge-status" id="bodyStatus" data-state="normal">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Normal</span>
+      </div>
+    </section>
+
+    <section class="gauge-card" data-channel="ambient" aria-labelledby="ambientLabel">
+      <h2 class="gauge-label" id="ambientLabel">Ambient temperature</h2>
+      <div class="dial-wrap">
+        <canvas class="gauge-dial" id="ambientGauge" width="280" height="280"></canvas>
+        <div class="gauge-readout">
+          <span id="ambientValue" class="readout-num">22.0</span><span class="readout-unit">°C</span>
+        </div>
+      </div>
+      <div class="gauge-status" id="ambientStatus" data-state="normal">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text">Normal</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Manual entry controls (hidden in simulation mode) ===== -->
+  <section class="manual-controls" id="manualControls" hidden aria-label="Manual temperature entry">
+    <div class="manual-row">
+      <label for="bodySlider">Body temperature</label>
+      <input type="range" id="bodySlider" min="30" max="42" step="0.1" value="36.6" />
+      <input type="number" id="bodyNumber" min="30" max="42" step="0.1" value="36.6" aria-label="Body temperature value in Celsius" />
+      <span class="unit-tag">°C</span>
+    </div>
+    <div class="manual-row">
+      <label for="ambientSlider">Ambient temperature</label>
+      <input type="range" id="ambientSlider" min="0" max="50" step="0.1" value="22.0" />
+      <input type="number" id="ambientNumber" min="0" max="50" step="0.1" value="22.0" aria-label="Ambient temperature value in Celsius" />
+      <span class="unit-tag">°C</span>
+    </div>
+  </section>
+
+  <!-- ===== Strip chart ===== -->
+  <section class="strip-chart-wrap">
+    <div class="strip-chart-head">
+      <h3>History — last 60 seconds</h3>
+      <div class="legend">
+        <span class="legend-item"><i class="dot dot-body" aria-hidden="true"></i>Body</span>
+        <span class="legend-item"><i class="dot dot-ambient" aria-hidden="true"></i>Ambient</span>
+        <span class="legend-item"><i class="dot dot-threshold-ambient" aria-hidden="true"></i>25.0°C room baseline</span>
+        <span class="legend-item"><i class="dot dot-threshold-body" aria-hidden="true"></i>37.0°C fever line</span>
+      </div>
+    </div>
+    <canvas id="stripChart" width="900" height="180"></canvas>
+  </section>
+
+  <!-- ===== Control deck ===== -->
+  <section class="control-deck">
+    <div class="deck-group" id="speedGroup">
+      <label for="speedRange">Simulation drift speed</label>
+      <input type="range" id="speedRange" min="1" max="5" step="1" value="2" />
+      <span id="speedReadout" class="deck-value">2</span>
+    </div>
+    <div class="deck-buttons">
+      <button type="button" id="pauseBtn">Pause</button>
+      <button type="button" id="heatTestBtn">Trigger heat test</button>
+      <button type="button" id="resetBtn">Reset</button>
+    </div>
+  </section>
+
+  <!-- ===== Event log ===== -->
+  <section class="event-log">
+    <h3>Event log</h3>
+    <ul id="eventList" aria-live="polite"></ul>
+  </section>
+
+  <footer class="panel-footer">
+    Ambient alarm (siren) above <strong>25.0°C</strong> room baseline &middot; Body alarm (beeping) above <strong>37.0°C</strong> &middot; Simulated/manual data only — not a certified medical or safety device.
+  </footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
